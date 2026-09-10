@@ -1,0 +1,10 @@
+# Requirements for AI Chatbot for FAQs
+# Only standard libraries and minimal dependencies for CLI and optional ML
+
+# For rule-based chatbot (no external dependencies needed)
+
+Flask==3.0.3
+
+# For optional ML model (uncomment if using)
+# scikit-learn==1.4.2
+# numpy==1.26.4 
