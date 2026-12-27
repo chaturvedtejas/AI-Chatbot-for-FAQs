@@ -1,24 +1,26 @@
-from flask import Flask, render_template, request, jsonify, send_from_directory
-from chatbot import rule_based_chatbot
-import os
+"""Web page and API for the FAQ chatbot."""
+from flask import Flask, jsonify, render_template, request
+
+from chatbot import load_bot
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 10_000
+bot = load_bot()
 
-@app.route('/')
+
+@app.get("/")
 def index():
-    return send_from_directory('.', 'index.html')
+    return render_template("index.html")
 
-@app.route('/chat', methods=['POST'])
+
+@app.post("/chat")
 def chat():
-    data = request.get_json()
-    user_input = data.get('message', '')
-    response = rule_based_chatbot(user_input)
-    return jsonify({'response': response})
+    body = request.get_json(silent=True)
+    message = body.get("message") if isinstance(body, dict) else None
+    if not isinstance(message, str) or not message.strip():
+        return jsonify(error="Send JSON with a 'message' field."), 400
+    return jsonify(response=bot.answer(message))
 
-@app.route('/<path:path>')
-def static_proxy(path):
-    # Serve static files (JS, CSS)
-    return send_from_directory('.', path)
 
-if __name__ == '__main__':
-    app.run(debug=True) 
+if __name__ == "__main__":
+    app.run()
